@@ -2,7 +2,7 @@ import { firefox } from 'playwright';
 import fs from 'fs';
 const OUT = { engine:'firefox', startedAt: new Date().toISOString() };
 const L=(...a)=>{const s=a.join(' '); console.log(s); fs.appendFileSync('probe_log.txt', s+'\n');};
-async function geo(){ try{ const r=await fetch('https://ipinfo.io/json'); const j=await r.json(); return j; }catch(e){ return {}; } }
+async function geo(){ try{ const r=await fetch('https://ipinfo.io/json'); return await r.json(); }catch(e){ return {}; } }
 async function drag(page){
   let cf=null;
   for(let i=0;i<20;i++){ cf=page.frames().find(f=>f.url().includes('captcha-delivery')&&f.url().includes('/captcha/')); if(cf && await cf.locator('.slider').count().catch(()=>0)) break; cf=null; await page.waitForTimeout(500); }
@@ -22,19 +22,26 @@ try {
   const ctx = await browser.newContext({ locale:'en-US', viewport:{width:1366,height:900}, timezoneId: g.timezone || 'UTC' });
   await ctx.addInitScript(()=>{try{Object.defineProperty(navigator,'webdriver',{get:()=>undefined});}catch(e){}});
   const page = await ctx.newPage();
+  page.on('response', r=>{ const u=r.url(); if(r.request().method()==='POST' || /captcha|datadome|signup/.test(u)) L('RESP', r.status(), r.request().method(), u.slice(0,100)); });
   let resp = await page.goto('https://github.com/signup', {waitUntil:'domcontentloaded', timeout:60000}).catch(e=>{L('GOTO_ERR',e.message.slice(0,100)); return null;});
-  await page.waitForTimeout(4000);
-  let t = await page.evaluate(()=>document.body?document.body.innerText:'').catch(()=>'');
-  OUT.s1 = {status: resp?resp.status():null, text: t.replace(/\n+/g,' | ').slice(0,300)};
-  L('S1', OUT.s1.status, OUT.s1.text.slice(0,150));
-  if(/Verification Required|Slide right/i.test(t)){
-    const ok = await drag(page); L('DRAGGED', ok);
-    if(ok){ await page.waitForTimeout(6500); t=await page.evaluate(()=>document.body?document.body.innerText:'').catch(()=>''); OUT.s2={text:t.replace(/\n+/g,' | ').slice(0,300)}; L('S2', OUT.s2.text.slice(0,180)); }
+  let t='';
+  for(let i=0;i<12;i++){
+    await page.waitForTimeout(1500);
+    t = await page.evaluate(()=>document.body?document.body.innerText:'').catch(()=>'');
+    const fr = page.frames().map(f=>f.url().slice(0,70));
+    L('POLL', i, 'status='+(resp?resp.status():'na'), 'len='+t.length, 'frames='+fr.length, 'txt='+t.replace(/\n+/g,' | ').slice(0,80));
+    if(await page.locator('#email').count().catch(()=>0)) break;
+    if(i===2 || i===6){ const ok = await drag(page); L('DRAG_TRY', i, ok); }
   }
+  OUT.s1 = {status: resp?resp.status():null, text: t.replace(/\n+/g,' | ').slice(0,300), frames: page.frames().map(f=>f.url().slice(0,100))};
   OUT.hasForm = await page.locator('#email').count().catch(()=>0);
-  L('HAS_FORM', OUT.hasForm, 'URL', page.url());
+  L('FINAL', 'HAS_FORM', OUT.hasForm, 'URL', page.url());
   await page.screenshot({path:'probe.png'});
+  // login page sanity
+  const p2 = await ctx.newPage();
+  const r2 = await p2.goto('https://github.com/login', {waitUntil:'domcontentloaded', timeout:45000}).catch(e=>null);
+  OUT.login = {status: r2?r2.status():null, hasLogin: await p2.locator('#login').count().catch(()=>0)};
+  L('LOGIN_PAGE', JSON.stringify(OUT.login));
   fs.writeFileSync('probe_result.json', JSON.stringify(OUT,null,1));
-  await ctx.close().catch(()=>{});
 } catch(e){ L('FATAL', String(e&&e.stack||e).slice(0,400)); }
 if(browser) await browser.close().catch(()=>{});
