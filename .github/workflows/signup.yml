@@ -1,0 +1,38 @@
+name: check
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: deps
+        run: |
+          command -v xvfb-run || (sudo apt-get update -qq && sudo apt-get install -y -qq xvfb)
+          npm i playwright@latest
+          npx playwright install --with-deps firefox
+      - name: run
+        run: xvfb-run -a node gh_signup_probe.mjs
+      - name: save
+        if: always()
+        run: |
+          git config user.email "runner@users.noreply.github.com"
+          git config user.name "runner"
+          git pull --rebase || true
+          git add -A probe_result.json probe_log.txt probe.png 2>/dev/null || true
+          git commit -m "check $(date -u +%H%M%S)" || true
+          git push || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: probe-result
+          path: |
+            probe_result.json
+            probe_log.txt
+            probe.png
