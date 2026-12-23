@@ -1,21 +1,29 @@
 {
  "engine": "firefox",
- "startedAt": "2026-12-23T15:59:26.766Z",
+ "startedAt": "2026-12-23T16:01:03.480Z",
  "geo": {
-  "ip": "134.138.55.23",
-  "city": "Atlanta",
-  "region": "Georgia",
+  "ip": "64.236.134.55",
+  "city": "Chicago",
+  "region": "Illinois",
   "country": "US",
-  "loc": "33.7490,-84.3880",
+  "loc": "41.8500,-87.6500",
   "org": "AS8075 Microsoft Corporation",
-  "postal": "30303",
-  "timezone": "America/New_York",
+  "postal": "60608",
+  "timezone": "America/Chicago",
   "readme": "https://ipinfo.io/missingauth"
  },
  "browserVersion": "162.0.1",
  "s1": {
   "status": 403,
-  "text": ""
+  "text": "",
+  "frames": [
+   "https://github.com/signup",
+   "https://geo.captcha-delivery.com/captcha/?initialCid=AHrlqAAAAAMAgj0fiRkMwsMAQOyGNw%3D%3D&hash=2CF89"
+  ]
  },
- "hasForm": 0
+ "hasForm": 0,
+ "login": {
+  "status": 200,
+  "hasLogin": 0
+ }
 }

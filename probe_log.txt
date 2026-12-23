@@ -1,3 +1,27 @@
 GEO 134.138.55.23 AS8075 Microsoft Corporation Atlanta US America/New_York
 S1 403 
 HAS_FORM 0 URL https://github.com/signup
+GEO 64.236.134.55 AS8075 Microsoft Corporation Chicago US America/Chicago
+RESP 403 GET https://github.com/signup
+RESP 200 GET https://ct.captcha-delivery.com/c.js
+RESP 200 GET https://geo.captcha-delivery.com/captcha/?initialCid=AHrlqAAAAAMAgj0fiRkMwsMAQOyGNw%3D%3D&hash=2CF89
+RESP 200 GET https://static.captcha-delivery.com/captcha/assets/tpl/6dc485c0c428c35b53577b146dc6f9179f55ef9ad41b3
+RESP 200 GET https://static.captcha-delivery.com/common/fonts/roboto/font-face.css
+RESP 200 GET https://static.captcha-delivery.com/common/fonts/roboto/roboto.woff2
+RESP 200 GET https://static.captcha-delivery.com/captcha/assets/set/6d7a4fd26da8b02b26b18f48bc8abfda03365f81/logo
+POLL 0 status=403 len=0 frames=2 txt=
+POLL 1 status=403 len=0 frames=2 txt=
+POLL 2 status=403 len=0 frames=2 txt=
+DRAG_TRY 2 false
+POLL 3 status=403 len=0 frames=2 txt=
+POLL 4 status=403 len=0 frames=2 txt=
+POLL 5 status=403 len=0 frames=2 txt=
+POLL 6 status=403 len=0 frames=2 txt=
+DRAG_TRY 6 false
+POLL 7 status=403 len=0 frames=2 txt=
+POLL 8 status=403 len=0 frames=2 txt=
+POLL 9 status=403 len=0 frames=2 txt=
+POLL 10 status=403 len=0 frames=2 txt=
+POLL 11 status=403 len=0 frames=2 txt=
+FINAL HAS_FORM 0 URL https://github.com/signup
+LOGIN_PAGE {"status":200,"hasLogin":0}
